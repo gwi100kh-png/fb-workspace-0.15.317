@@ -1,9 +1,9 @@
 {
   "name": "fb-workspace",
   "productName": "FB Workspace",
-  "version": "0.15.316",
+  "version": "0.15.317",
   "releaseDate": "2026-12-25",
-  "releaseNote": "Обновление страницы после ошибки входа больше не падает.",
+  "releaseNote": "Проверку безопасности и капчу страница больше не обновляет. Обновление только если форма входа не изменилась.",
   "description": "Local isolated browser profiles for macOS",
   "author": "FB Workspace",
   "private": true,

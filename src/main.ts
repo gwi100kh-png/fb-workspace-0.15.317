@@ -1758,9 +1758,9 @@ async function fbLoginMobileStart(accountData?:string){
     try{const host=new URL(currentURL).hostname.toLowerCase();if(host!=='facebook.com'&&!host.endsWith('.facebook.com')){fbLoginSet(job,'manual','Открыт не Facebook.');break;}}catch{await new Promise(r=>setTimeout(r,600));continue;}
     const state=await wc.executeJavaScript(mobileLoginProbeScript).catch(()=>({kind:'waiting'}));
     let kind=String(state?.kind||'waiting');
-    // Facebook now draws the Russian form without normal fields, so the page
-    // text can be invisible to the script. The address itself is the signal.
-    try{if(kind==='waiting'&&/\/login\/?$/i.test(new URL(currentURL).pathname))kind='login';}catch{}
+    // Only the untouched login address is treated as the form. After Войти,
+    // a waiting page may already be the security check, so do not force it.
+    try{if(kind==='waiting'&&!loginSticky&&/\/login\/?$/i.test(new URL(currentURL).pathname))kind='login';}catch{}
     if(kind!=='login'&&kind!=='waiting'){loginAttempts=0;loginSticky=false;}
     if(kind==='unable-to-login'){
      if(reloads>=5){
@@ -1828,8 +1828,13 @@ async function fbLoginMobileStart(accountData?:string){
      await new Promise(r=>setTimeout(r,1200));
      continue;
     }
-    if(['captcha','code','save-login','back-to-facebook','done'].includes(kind)){
+    if(['captcha','security','code','save-login','back-to-facebook','done'].includes(kind)){
      manualLoginPrompt='';
+    }
+    if(kind==='security'){
+     fbLoginSet(job,'assist','Идёт проверка безопасности. Страницу не обновляю. Если появится капча — пройди её, сценарий продолжится сам.');
+     await new Promise(r=>setTimeout(r,1200));
+     continue;
     }
     if(kind==='captcha'){
      fbLoginSet(job,'assist','Помоги пройти капчу. После прохождения сценарий продолжится сам.');

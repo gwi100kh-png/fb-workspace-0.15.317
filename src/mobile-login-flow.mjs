@@ -16,8 +16,13 @@ export const mobileLoginProbeScript = `(() => {
   if ((/unable to log in/i.test(text) && /unexpected error occurred|try logging in again/i.test(text)) || /невозможно выполнить вход/i.test(text) || /попробуйте войти ещ[её] раз/i.test(text)) {
     return { kind: 'unable-to-login' };
   }
-  // Captcha / human challenge
-  if (/complete a challenge to verify you.?re a human|solve a puzzle|running security checks/i.test(text) && find(/^start$/i)) {
+  // Security check that appears after Войти. Same address as the form,
+  // but the page already changed, so it must not be reloaded.
+  if (/выполняется проверка безопасности|проверяем эту попытку входа|автоматически перенаправлен|security check|checking this login attempt|reviewing this login/i.test(text)) {
+    return { kind: 'security' };
+  }
+  // Captcha / human challenge. A puzzle does not need a Start button.
+  if (/complete a challenge to verify you.?re a human|solve a puzzle|running security checks|подтвердите, что вы человек|вы не робот/i.test(text)) {
     return { kind: 'captcha' };
   }
   // Save login info
